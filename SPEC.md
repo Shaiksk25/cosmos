@@ -14,7 +14,7 @@ On his phone, before visiting a hotel or ordering food online, to check nearby h
 
 ## 3. Features (most important first)
 
-1. Nearby Hotel Finder: Enter a location (such as Kochi) and see nearby halal hotels with full addresses and distances.
+1. Nearby Hotel Finder: Enter a location (such as Kochi) or tap "Use My Location" to use phone GPS and see nearby halal hotels with full addresses and distances.
 2. Halal Certificate Details: Show owner-uploaded certificate images and clear status labels (Verified, Pending, or Not available).
 3. Customer Reviews and Online Ordering: Let users submit ratings and halal availability feedback, and open Swiggy or Zomato links when provided.
 4. Add Hotel (Owner Listing): Let a hotel owner add hotel details, seating capacity, menu items, contact info, a certificate image, and Swiggy or Zomato links on this phone.
@@ -56,6 +56,11 @@ On his phone, before visiting a hotel or ordering food online, to check nearby h
 - Do: Go to `Add Hotel` and tap `Submit Hotel Listing` without typing a hotel name or address.
 - See: The app does not add an empty hotel and shows a clear message asking for the required fields.
 
+**Check 5: Use phone GPS location**
+- Start: Open an empty app (`?reset=1`).
+- Do: Tap `Use My Location`.
+- See: If location access is allowed, listed hotels sort by distance from your phone GPS with distances in km; if location access is blocked or unavailable, a clear error message appears and all listed hotels stay visible.
+
 ## 7. Edge cases
 
 - If the location box is empty and the user taps `Find Nearby Halal Hotels`, show all listed hotels without distances.
@@ -63,6 +68,7 @@ On his phone, before visiting a hotel or ordering food online, to check nearby h
 - If a hotel owner submits a hotel without uploading a certificate image, set status to `Not available` (never `Verified`).
 - If a required box in `Add Hotel` or `Reviews` is empty, show an error message and do not save.
 - If `?reset=1` is in the web address, clear saved `cosmos` browser data and restore the clean sample state.
+- If the user denies phone GPS access or GPS is unavailable, show a clear error message and keep all listed hotels visible.
 
 ## 8. Look and feel
 

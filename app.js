@@ -151,6 +151,7 @@
   };
 
   var activeQuery = "";
+  var activeGeoCoords = null;
 
   function loadAppData() {
     try {
@@ -259,11 +260,44 @@
     return Math.round(distanceKm) + " km";
   }
 
-  function resolveSearchContext(query, hotels) {
+  function resolveSearchContext(query, geoCoords, hotels) {
+    if (geoCoords && typeof geoCoords.lat === "number" && typeof geoCoords.lng === "number") {
+      var gpsItems = hotels.map(function (hotel) {
+        var dist =
+          typeof hotel.lat === "number" && typeof hotel.lng === "number"
+            ? haversineKm(geoCoords.lat, geoCoords.lng, hotel.lat, hotel.lng)
+            : null;
+        return { hotel: hotel, isMatch: dist !== null, distanceKm: dist };
+      });
+
+      gpsItems.sort(function (a, b) {
+        if (a.distanceKm !== null && b.distanceKm !== null) {
+          return a.distanceKm - b.distanceKm;
+        }
+        if (a.distanceKm !== null) {
+          return -1;
+        }
+        if (b.distanceKm !== null) {
+          return 1;
+        }
+        return 0;
+      });
+
+      return {
+        hasQuery: true,
+        isGps: true,
+        query: "your location",
+        refCoords: geoCoords,
+        matchCount: gpsItems.length,
+        items: gpsItems
+      };
+    }
+
     var normalized = String(query || "").trim().toLowerCase();
     if (!normalized) {
       return {
         hasQuery: false,
+        isGps: false,
         query: "",
         refCoords: null,
         matchCount: 0,
@@ -344,6 +378,7 @@
 
     return {
       hasQuery: true,
+      isGps: false,
       query: String(query || "").trim(),
       refCoords: refCoords,
       matchCount: matchCount,
@@ -356,10 +391,15 @@
     var summaryEl = document.getElementById("listSummary");
     var data = loadAppData();
     var allHotels = data.ownerHotels.concat(SAMPLE_HOTELS);
-    var result = resolveSearchContext(activeQuery, allHotels);
+    var result = resolveSearchContext(activeQuery, activeGeoCoords, allHotels);
 
     if (!result.hasQuery) {
       summaryEl.textContent = "Showing all " + result.items.length + " listed hotels";
+    } else if (result.isGps) {
+      summaryEl.textContent =
+        "Showing all " +
+        result.items.length +
+        " listed hotels sorted by distance from your phone GPS";
     } else if (result.matchCount > 0) {
       summaryEl.textContent =
         "Showing " +
@@ -836,15 +876,76 @@
   function setupLocationSearch() {
     var form = document.getElementById("locationSearchForm");
     var input = document.getElementById("locationInput");
+    var gpsBtn = document.getElementById("useMyLocationBtn");
+    var statusEl = document.getElementById("locationStatusMessage");
     if (!form || !input) {
       return;
     }
 
+    function showLocationStatus(text, isError) {
+      if (!statusEl) {
+        return;
+      }
+      if (!text) {
+        statusEl.hidden = true;
+        statusEl.textContent = "";
+        return;
+      }
+      statusEl.textContent = text;
+      statusEl.className = "form-message location-status " + (isError ? "is-error" : "is-success");
+      statusEl.hidden = false;
+    }
+
     form.addEventListener("submit", function (event) {
       event.preventDefault();
+      activeGeoCoords = null;
+      showLocationStatus("", false);
       activeQuery = input.value.trim();
       renderHotels();
     });
+
+    if (gpsBtn) {
+      gpsBtn.addEventListener("click", function () {
+        if (!navigator.geolocation) {
+          activeGeoCoords = null;
+          showLocationStatus("Phone GPS location is not supported in this browser. Type a city name instead.", true);
+          renderHotels();
+          return;
+        }
+
+        gpsBtn.disabled = true;
+        showLocationStatus("Checking your phone GPS location...", false);
+
+        navigator.geolocation.getCurrentPosition(
+          function (position) {
+            gpsBtn.disabled = false;
+            activeQuery = "";
+            input.value = "";
+            activeGeoCoords = {
+              lat: position.coords.latitude,
+              lng: position.coords.longitude
+            };
+            showLocationStatus("Sorted hotels using your phone GPS location.", false);
+            renderHotels();
+          },
+          function (error) {
+            gpsBtn.disabled = false;
+            activeGeoCoords = null;
+            var msg = "Could not access your phone location. Type a city name instead.";
+            if (error && error.code === 1) {
+              msg = "Location access was blocked. Allow location permission or type a city name.";
+            } else if (error && error.code === 2) {
+              msg = "Phone GPS location is unavailable right now. Type a city name instead.";
+            } else if (error && error.code === 3) {
+              msg = "Location request timed out. Try again or type a city name.";
+            }
+            showLocationStatus(msg, true);
+            renderHotels();
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        );
+      });
+    }
   }
 
   function setupNavigation() {

@@ -651,3 +651,7 @@ textarea.form-control {
   border-radius: 999px;
   padding: 0.12rem 0.5rem;
 }
+
+.location-status {
+  margin-top: 0.65rem;
+}
