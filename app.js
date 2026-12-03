@@ -175,6 +175,34 @@
     return { label: "Not available", cls: "status-none" };
   }
 
+  function getCertificateNote(status) {
+    if (status === "verified") {
+      return "Verified: Confirmed with an official certifying source.";
+    }
+    if (status === "pending") {
+      return "Pending: Certificate image was uploaded, but no hotel is marked Verified without an official source check.";
+    }
+    return "Not available: No certificate image was uploaded. No hotel is marked Verified without an official source check.";
+  }
+
+  function buildSampleCertificateDataUrl(hotel) {
+    var safeName = escapeHtml(hotel.name);
+    var safeCity = escapeHtml(hotel.city || "");
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320">' +
+      '<rect width="520" height="320" rx="12" fill="#f8fafc" stroke="#15803d" stroke-width="4"/>' +
+      '<rect x="14" y="14" width="492" height="292" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="2"/>' +
+      '<text x="260" y="54" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#14532d">UPLOADED CERTIFICATE PREVIEW (SAMPLE)</text>' +
+      '<text x="260" y="102" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#0f172a">' + safeName + "</text>" +
+      '<text x="260" y="132" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#475569">' + safeCity + "</text>" +
+      '<rect x="110" y="160" width="300" height="44" rx="8" fill="#fef3c7" stroke="#f59e0b"/>' +
+      '<text x="260" y="187" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#92400e">STATUS: PENDING CHECK</text>' +
+      '<text x="260" y="242" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#475569">Uploaded by owner for review. Not officially verified.</text>' +
+      '<text x="260" y="272" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#64748b">COSMOS Prototype Sample Preview</text>' +
+      "</svg>";
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
   function haversineKm(lat1, lng1, lat2, lng2) {
     var toRad = function (deg) {
       return (deg * Math.PI) / 180;
@@ -358,10 +386,106 @@
           '  <div class="halal-box">' + escapeHtml(hotel.halalAvailability) + "</div>" +
           '  <div class="food-list">' + foods + "</div>" +
           '  <div class="detail-line"><strong>Reviews:</strong> No customer reviews yet</div>' +
+          '  <div class="card-actions">' +
+          '    <button type="button" class="btn-secondary view-cert-btn" data-hotel-id="' + escapeHtml(hotel.id) + '">View Certificate</button>' +
+          "  </div>" +
           "</article>"
         );
       })
       .join("");
+  }
+
+  function getAllHotels() {
+    var data = loadAppData();
+    return data.ownerHotels.concat(SAMPLE_HOTELS);
+  }
+
+  function openCertificateModal(hotelId) {
+    var modal = document.getElementById("certModal");
+    var titleEl = document.getElementById("certModalTitle");
+    var metaEl = document.getElementById("certModalHotelMeta");
+    var statusEl = document.getElementById("certModalStatus");
+    var previewEl = document.getElementById("certPreviewBox");
+    var noteEl = document.getElementById("certHonestyNote");
+
+    if (!modal) {
+      return;
+    }
+
+    var hotel = getAllHotels().find(function (h) {
+      return h.id === hotelId;
+    });
+    if (!hotel) {
+      return;
+    }
+
+    var status = getStatusMeta(hotel.certificateStatus);
+    titleEl.textContent = hotel.name + " - Certificate";
+    metaEl.textContent = hotel.address;
+    statusEl.textContent = status.label;
+    statusEl.className = "status-badge " + status.cls;
+    noteEl.textContent = getCertificateNote(hotel.certificateStatus);
+
+    if (hotel.certificateImage) {
+      previewEl.innerHTML =
+        '<img class="cert-preview-img" src="' +
+        escapeHtml(hotel.certificateImage) +
+        '" alt="Uploaded halal certificate for ' +
+        escapeHtml(hotel.name) +
+        '">';
+    } else if (hotel.isSample && hotel.certificateStatus === "pending") {
+      previewEl.innerHTML =
+        '<img class="cert-preview-img" src="' +
+        buildSampleCertificateDataUrl(hotel) +
+        '" alt="Sample pending certificate preview for ' +
+        escapeHtml(hotel.name) +
+        '">';
+    } else {
+      previewEl.innerHTML =
+        '<div class="cert-empty-box">No certificate image has been uploaded for this hotel yet.</div>';
+    }
+
+    modal.hidden = false;
+  }
+
+  function closeCertificateModal() {
+    var modal = document.getElementById("certModal");
+    if (modal) {
+      modal.hidden = true;
+    }
+  }
+
+  function setupCertificateModal() {
+    var listEl = document.getElementById("hotelList");
+    var modal = document.getElementById("certModal");
+    var closeBtn = document.getElementById("closeCertModalBtn");
+
+    if (listEl) {
+      listEl.addEventListener("click", function (event) {
+        var btn = event.target.closest(".view-cert-btn");
+        if (btn) {
+          openCertificateModal(btn.getAttribute("data-hotel-id"));
+        }
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closeCertificateModal);
+    }
+
+    if (modal) {
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+          closeCertificateModal();
+        }
+      });
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        closeCertificateModal();
+      }
+    });
   }
 
   function setupLocationSearch() {
@@ -395,6 +519,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     setupLocationSearch();
+    setupCertificateModal();
     setupNavigation();
     renderHotels();
   });
