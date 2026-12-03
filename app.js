@@ -179,8 +179,9 @@
           reviews: Array.isArray(data.reviews) ? data.reviews : []
         })
       );
+      return true;
     } catch (_) {
-      // Ignore storage restrictions
+      return false;
     }
   }
 
@@ -404,17 +405,19 @@
             " / 5 stars)";
         }
 
-        var swiggyAction = hotel.swiggyUrl
-          ? '<a class="btn-order btn-swiggy" href="' +
-            escapeHtml(hotel.swiggyUrl) +
-            '" target="_blank" rel="noopener noreferrer">Order on Swiggy</a>'
-          : '<button type="button" class="btn-order btn-disabled" disabled>Order on Swiggy (No link added)</button>';
+        var swiggyAction =
+          hotel.swiggyUrl && isSafeHttpUrl(hotel.swiggyUrl)
+            ? '<a class="btn-order btn-swiggy" href="' +
+              escapeHtml(hotel.swiggyUrl) +
+              '" target="_blank" rel="noopener noreferrer">Order on Swiggy</a>'
+            : '<button type="button" class="btn-order btn-disabled" disabled>Order on Swiggy (No link added)</button>';
 
-        var zomatoAction = hotel.zomatoUrl
-          ? '<a class="btn-order btn-zomato" href="' +
-            escapeHtml(hotel.zomatoUrl) +
-            '" target="_blank" rel="noopener noreferrer">Order on Zomato</a>'
-          : '<button type="button" class="btn-order btn-disabled" disabled>Order on Zomato (No link added)</button>';
+        var zomatoAction =
+          hotel.zomatoUrl && isSafeHttpUrl(hotel.zomatoUrl)
+            ? '<a class="btn-order btn-zomato" href="' +
+              escapeHtml(hotel.zomatoUrl) +
+              '" target="_blank" rel="noopener noreferrer">Order on Zomato</a>'
+            : '<button type="button" class="btn-order btn-disabled" disabled>Order on Zomato (No link added)</button>';
 
         var foods = (hotel.foodItems || [])
           .map(function (item) {
@@ -659,7 +662,10 @@
         comment: comment,
         createdAt: new Date().toISOString()
       });
-      saveAppData(data);
+      if (!saveAppData(data)) {
+        showMessage("Could not save review in browser storage.", true);
+        return;
+      }
 
       nameInput.value = "";
       ratingSelect.value = "";
@@ -786,6 +792,11 @@
       }
 
       var file = certInput && certInput.files && certInput.files[0] ? certInput.files[0] : null;
+      if (file && file.type && file.type.indexOf("image/") !== 0) {
+        showMessage("Please select an image file for the halal certificate photo.", true);
+        return;
+      }
+
       readCertificateImage(file, function (certificateImage) {
         var knownCity = KNOWN_LOCATIONS[city.toLowerCase()] || null;
         var hasCert = Boolean(certificateImage);
@@ -809,7 +820,10 @@
 
         var data = loadAppData();
         data.ownerHotels.push(newHotel);
-        saveAppData(data);
+        if (!saveAppData(data)) {
+          showMessage("Could not save hotel listing. Try a smaller certificate image.", true);
+          return;
+        }
 
         form.reset();
         showMessage("Hotel listing saved on this phone.", false);
