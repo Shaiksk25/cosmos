@@ -298,3 +298,94 @@ body {
   font-weight: 700;
   color: #86efac;
 }
+
+.search-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.search-label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+  color: var(--dark-text);
+}
+
+.search-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.search-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.8rem;
+  font-size: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: var(--dark-text);
+  background: var(--white);
+}
+
+.search-input:focus {
+  outline: 2px solid var(--green-main);
+  border-color: var(--green-main);
+}
+
+.btn-primary {
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--green-main);
+  color: var(--white);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--green-dark);
+}
+
+.hotel-card.is-match {
+  border-color: var(--green-main);
+  box-shadow: 0 1px 4px rgba(21, 128, 61, 0.12);
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.badge-distance {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  border: 1px solid var(--green-border);
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+}
+
+@media (min-width: 600px) {
+  .search-row {
+    flex-direction: row;
+  }
+
+  .search-input {
+    flex: 1;
+  }
+
+  .btn-primary {
+    white-space: nowrap;
+  }
+}

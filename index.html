@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>COSMOS - Halal Food Finder</title>
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <header class="site-header">
@@ -41,8 +41,23 @@
         </div>
       </div>
 
+      <form id="locationSearchForm" class="search-card" novalidate>
+        <label for="locationInput" class="search-label">Enter location (city or area)</label>
+        <div class="search-row">
+          <input
+            id="locationInput"
+            name="location"
+            type="text"
+            class="search-input"
+            placeholder="Example: Kochi"
+            autocomplete="off"
+          >
+          <button type="submit" id="findHotelsBtn" class="btn-primary">Find Nearby Halal Hotels</button>
+        </div>
+      </form>
+
       <div class="section-head">
-        <h2>Sample Halal Hotels</h2>
+        <h2>Halal Hotels</h2>
         <p id="listSummary" class="muted">Showing all sample hotels</p>
       </div>
 
@@ -72,10 +87,10 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>COSMOS - Halal Food Finder • Done by students of CIT • Queries: 8778056610</div>
-      <div id="version">Part 1</div>
+      <div id="version">Part 2</div>
     </div>
   </footer>
 
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

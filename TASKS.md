@@ -2,14 +2,14 @@
 
 ## Handoff note
 
-- Done: SPEC.md, Part 1
-- Next: Part 2
+- Done: SPEC.md, Part 1, Part 2
+- Next: Part 3
 - Known problem: none yet
 
 ## Parts
 
 - [x] **Part 1: Main view with sample data.** The app opens in green, white, and dark colours and shows the sample hotels in Kochi, Bengaluru, Chennai, and Hyderabad with addresses, seating capacity, food items, halal availability, contact details, and status badges. Checks: none yet.
-- [ ] **Part 2: Nearby hotel finder.** Type a city or area such as Kochi and tap Find Nearby Halal Hotels. Matching nearby hotels appear first with distances. Checks: 1.
+- [x] **Part 2: Nearby hotel finder.** Type a city or area such as Kochi and tap Find Nearby Halal Hotels. Matching nearby hotels appear first with distances. Checks: 1.
 - [ ] **Part 3: Halal certificate details.** Tap View Certificate on a hotel to see the uploaded certificate image and status (Verified, Pending, or Not available), with no fake Verified badges. Checks: 2.
 - [ ] **Part 4: Customer reviews and online ordering.** Submit a star rating, halal availability feedback, and comment, and keep it saved after reload (starting with zero reviews). Show Order on Swiggy and Order on Zomato buttons when links exist. Checks: 3.
 - [ ] **Part 5: Add hotel (owner listing).** Add a hotel name, address, seating capacity, food items, contact details, certificate photo, and Swiggy or Zomato links, saved on this phone. Checks: none yet.

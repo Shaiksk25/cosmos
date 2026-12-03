@@ -117,6 +117,27 @@
     }
   ];
 
+  var KNOWN_LOCATIONS = {
+    kochi: { lat: 9.9816, lng: 76.2999, terms: ["kochi", "cochin", "ernakulam"] },
+    cochin: { lat: 9.9816, lng: 76.2999, terms: ["kochi", "cochin", "ernakulam"] },
+    ernakulam: { lat: 9.9816, lng: 76.2999, terms: ["kochi", "cochin", "ernakulam"] },
+    kaloor: { lat: 9.9942, lng: 76.2918, terms: ["kaloor", "kochi"] },
+    edappally: { lat: 10.0261, lng: 76.3125, terms: ["edappally", "kochi"] },
+    "fort kochi": { lat: 9.9658, lng: 76.2421, terms: ["fort kochi", "kochi"] },
+    kakkanad: { lat: 10.0159, lng: 76.3419, terms: ["kakkanad", "kochi"] },
+    bengaluru: { lat: 12.9716, lng: 77.5946, terms: ["bengaluru", "bangalore"] },
+    bangalore: { lat: 12.9716, lng: 77.5946, terms: ["bengaluru", "bangalore"] },
+    "frazer town": { lat: 13.0007, lng: 77.6145, terms: ["frazer town", "bengaluru"] },
+    chennai: { lat: 13.0827, lng: 80.2707, terms: ["chennai", "madras"] },
+    madras: { lat: 13.0827, lng: 80.2707, terms: ["chennai", "madras"] },
+    royapettah: { lat: 13.0569, lng: 80.2683, terms: ["royapettah", "chennai"] },
+    triplicane: { lat: 13.0569, lng: 80.2683, terms: ["triplicane", "chennai"] },
+    hyderabad: { lat: 17.385, lng: 78.4867, terms: ["hyderabad"] },
+    tolichowki: { lat: 17.3987, lng: 78.4146, terms: ["tolichowki", "hyderabad"] }
+  };
+
+  var activeQuery = "";
+
   function loadAppData() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
@@ -154,17 +175,162 @@
     return { label: "Not available", cls: "status-none" };
   }
 
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    var toRad = function (deg) {
+      return (deg * Math.PI) / 180;
+    };
+    var earthRadiusKm = 6371;
+    var dLat = toRad(lat2 - lat1);
+    var dLng = toRad(lng2 - lng1);
+    var a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) *
+        Math.cos(toRad(lat2)) *
+        Math.sin(dLng / 2) *
+        Math.sin(dLng / 2);
+    var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return earthRadiusKm * c;
+  }
+
+  function formatDistanceKm(distanceKm) {
+    if (typeof distanceKm !== "number" || !isFinite(distanceKm)) {
+      return null;
+    }
+    if (distanceKm < 10) {
+      return distanceKm.toFixed(1) + " km";
+    }
+    return Math.round(distanceKm) + " km";
+  }
+
+  function resolveSearchContext(query, hotels) {
+    var normalized = String(query || "").trim().toLowerCase();
+    if (!normalized) {
+      return {
+        hasQuery: false,
+        query: "",
+        refCoords: null,
+        matchCount: 0,
+        items: hotels.map(function (hotel) {
+          return { hotel: hotel, isMatch: false, distanceKm: null };
+        })
+      };
+    }
+
+    var known = KNOWN_LOCATIONS[normalized] || null;
+    var searchTerms = known ? known.terms : [normalized];
+
+    var items = hotels.map(function (hotel) {
+      var haystack = [hotel.city, hotel.address, hotel.name]
+        .join(" ")
+        .toLowerCase();
+      var isMatch = searchTerms.some(function (term) {
+        return haystack.indexOf(term) !== -1;
+      });
+      return { hotel: hotel, isMatch: isMatch, distanceKm: null };
+    });
+
+    var refCoords = known ? { lat: known.lat, lng: known.lng } : null;
+    if (!refCoords) {
+      var matchedWithCoords = items.filter(function (item) {
+        return (
+          item.isMatch &&
+          typeof item.hotel.lat === "number" &&
+          typeof item.hotel.lng === "number"
+        );
+      });
+      if (matchedWithCoords.length > 0) {
+        var latSum = 0;
+        var lngSum = 0;
+        matchedWithCoords.forEach(function (item) {
+          latSum += item.hotel.lat;
+          lngSum += item.hotel.lng;
+        });
+        refCoords = {
+          lat: latSum / matchedWithCoords.length,
+          lng: lngSum / matchedWithCoords.length
+        };
+      }
+    }
+
+    if (refCoords) {
+      items.forEach(function (item) {
+        if (typeof item.hotel.lat === "number" && typeof item.hotel.lng === "number") {
+          item.distanceKm = haversineKm(
+            refCoords.lat,
+            refCoords.lng,
+            item.hotel.lat,
+            item.hotel.lng
+          );
+        }
+      });
+    }
+
+    items.sort(function (a, b) {
+      if (a.isMatch !== b.isMatch) {
+        return a.isMatch ? -1 : 1;
+      }
+      if (a.distanceKm !== null && b.distanceKm !== null) {
+        return a.distanceKm - b.distanceKm;
+      }
+      if (a.distanceKm !== null) {
+        return -1;
+      }
+      if (b.distanceKm !== null) {
+        return 1;
+      }
+      return 0;
+    });
+
+    var matchCount = items.filter(function (item) {
+      return item.isMatch;
+    }).length;
+
+    return {
+      hasQuery: true,
+      query: String(query || "").trim(),
+      refCoords: refCoords,
+      matchCount: matchCount,
+      items: items
+    };
+  }
+
   function renderHotels() {
     var listEl = document.getElementById("hotelList");
     var summaryEl = document.getElementById("listSummary");
     var data = loadAppData();
     var allHotels = data.ownerHotels.concat(SAMPLE_HOTELS);
+    var result = resolveSearchContext(activeQuery, allHotels);
 
-    summaryEl.textContent = "Showing " + allHotels.length + " sample hotels";
+    if (!result.hasQuery) {
+      summaryEl.textContent = "Showing all " + result.items.length + " listed hotels";
+    } else if (result.matchCount > 0) {
+      summaryEl.textContent =
+        "Showing " +
+        result.matchCount +
+        ' nearby hotel(s) for "' +
+        result.query +
+        '" first, sorted by distance';
+    } else if (result.refCoords) {
+      summaryEl.textContent =
+        'No listed hotels in "' +
+        result.query +
+        '". Showing all ' +
+        result.items.length +
+        " hotels sorted by distance";
+    } else {
+      summaryEl.textContent =
+        'No listed hotels found for "' +
+        result.query +
+        '". Showing all ' +
+        result.items.length +
+        " listed hotels";
+    }
 
-    listEl.innerHTML = allHotels
-      .map(function (hotel) {
+    listEl.innerHTML = result.items
+      .map(function (entry) {
+        var hotel = entry.hotel;
         var status = getStatusMeta(hotel.certificateStatus);
+        var distanceText = formatDistanceKm(entry.distanceKm);
         var foods = (hotel.foodItems || [])
           .map(function (item) {
             return '<span class="food-chip">' + escapeHtml(item) + "</span>";
@@ -172,15 +338,21 @@
           .join("");
 
         return (
-          '<article class="hotel-card">' +
+          '<article class="hotel-card' + (entry.isMatch ? " is-match" : "") + '">' +
           '  <div class="hotel-top">' +
           "    <div>" +
           "      <h3>" + escapeHtml(hotel.name) + "</h3>" +
+          '      <div class="badge-row">' +
           (hotel.isSample ? '<span class="badge-sample">Sample Data</span>' : "") +
+          (distanceText ? '<span class="badge-distance">' + escapeHtml(distanceText) + " away</span>" : "") +
+          "      </div>" +
           "    </div>" +
           '    <span class="status-badge ' + status.cls + '">' + escapeHtml(status.label) + "</span>" +
           "  </div>" +
           '  <div class="detail-line"><strong>Address:</strong> ' + escapeHtml(hotel.address) + "</div>" +
+          (distanceText
+            ? '<div class="detail-line"><strong>Distance:</strong> ' + escapeHtml(distanceText) + " from " + escapeHtml(result.query) + "</div>"
+            : "") +
           '  <div class="detail-line"><strong>Seating:</strong> ' + escapeHtml(hotel.seatingCapacity) + " seats</div>" +
           '  <div class="detail-line"><strong>Contact:</strong> ' + escapeHtml(hotel.contact) + "</div>" +
           '  <div class="halal-box">' + escapeHtml(hotel.halalAvailability) + "</div>" +
@@ -190,6 +362,20 @@
         );
       })
       .join("");
+  }
+
+  function setupLocationSearch() {
+    var form = document.getElementById("locationSearchForm");
+    var input = document.getElementById("locationInput");
+    if (!form || !input) {
+      return;
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      activeQuery = input.value.trim();
+      renderHotels();
+    });
   }
 
   function setupNavigation() {
@@ -208,6 +394,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    setupLocationSearch();
     setupNavigation();
     renderHotels();
   });
