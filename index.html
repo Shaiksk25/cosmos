@@ -3,27 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Coming soon</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-           font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f6f4ef; color: #1d1d1b; text-align: center; padding: 24px; box-sizing: border-box; }
-    h1 { font-size: 2rem; margin: 0 0 12px; }
-    p { margin: 4px 0; color: #55524a; }
-    footer { position: fixed; bottom: 12px; font-size: 0.85rem; color: #8a867c; }
-  </style>
+  <title>COSMOS - Halal Food Finder</title>
+  <link rel="stylesheet" href="style.css?v=1">
 </head>
 <body>
-  <h1 id="title">Coming soon</h1>
-  <p>This app is being built spec-first.</p>
-  <p>Read the plan in SPEC.md on GitHub.</p>
-  <footer id="version">Not started</footer>
-  <script>
-    // Shows the repo name from the web address, so nobody needs to edit this file.
-    var name = (location.pathname.split('/').filter(Boolean)[0] || '').replace(/[-_]+/g, ' ');
-    if (name) {
-      document.getElementById('title').textContent = 'Coming soon: ' + name;
-      document.title = 'Coming soon: ' + name;
-    }
-  </script>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <strong>COSMOS</strong>
+        <span>Find Halal. Eat with Trust.</span>
+      </div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button type="button" class="nav-btn active" data-section="home">Home</button>
+        <button type="button" class="nav-btn" data-section="about">About Us</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="demo-banner">
+    <div class="container">
+      <strong>Prototype Demo:</strong> Sample hotels use <strong>Pending</strong> or <strong>Not available</strong> status only. No listing is marked <strong>Verified</strong> without an official source check.
+    </div>
+  </div>
+
+  <main class="container main-wrap">
+    <section id="section-home" class="page-section active">
+      <div class="hero-card">
+        <h1>COSMOS - Halal Food Finder</h1>
+        <p class="hero-tagline">Find Halal. Eat with Trust.</p>
+        <p class="hero-copy">
+          Check nearby hotels serving halal food, certificate status, seating capacity, and food details before you visit or order.
+        </p>
+        <div class="legend-row" aria-label="Certificate status guide">
+          <span class="status-badge status-verified">Verified: official source checked</span>
+          <span class="status-badge status-pending">Pending: uploaded, not verified</span>
+          <span class="status-badge status-none">Not available: no certificate</span>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Sample Halal Hotels</h2>
+        <p id="listSummary" class="muted">Showing all sample hotels</p>
+      </div>
+
+      <div id="hotelList" class="hotel-grid"></div>
+    </section>
+
+    <section id="section-about" class="page-section">
+      <div class="card about-card">
+        <h2>About COSMOS</h2>
+        <p>
+          COSMOS helps users discover halal-food hotels with clear certificate status and honest reviews.
+          Done by students of CIT.
+        </p>
+        <div class="credits-grid">
+          <div class="credit-item"><small>Founder</small><strong>Pranav V</strong></div>
+          <div class="credit-item"><small>Co-Founder</small><strong>Sanjay C</strong></div>
+          <div class="credit-item"><small>CEO</small><strong>Shaik Abdulla M</strong></div>
+          <div class="credit-item"><small>Investor</small><strong>Mohammed Dhanish</strong></div>
+        </div>
+        <p class="muted">
+          Copyrights must be claimed from the above officers. For any queries, call <a href="tel:8778056610">8778056610</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>COSMOS - Halal Food Finder • Done by students of CIT • Queries: 8778056610</div>
+      <div id="version">Part 1</div>
+    </div>
+  </footer>
+
+  <script src="app.js?v=1"></script>
 </body>
 </html>
