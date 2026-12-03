@@ -635,3 +635,19 @@ textarea.form-control {
   font-size: 0.82rem;
   font-weight: 700;
 }
+
+.file-control {
+  padding: 0.45rem 0.6rem;
+}
+
+.badge-owner {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #dcfce7;
+  color: var(--green-dark);
+  border: 1px solid var(--green-border);
+  border-radius: 999px;
+  padding: 0.12rem 0.5rem;
+}

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>COSMOS - Halal Food Finder</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <header class="site-header">
@@ -16,6 +16,7 @@
       <nav class="main-nav" aria-label="Main navigation">
         <button type="button" class="nav-btn active" data-section="home">Home</button>
         <button type="button" class="nav-btn" data-section="reviews">Reviews</button>
+        <button type="button" class="nav-btn" data-section="add">Add Hotel</button>
         <button type="button" class="nav-btn" data-section="about">About Us</button>
       </nav>
     </div>
@@ -115,6 +116,59 @@
       <div id="reviewsList" class="reviews-list"></div>
     </section>
 
+    <section id="section-add" class="page-section">
+      <div class="card review-form-card">
+        <h2>Add Hotel (Owner Listing)</h2>
+        <div class="honesty-note">
+          Owner listings are saved on this phone only. Uploaded certificates are marked Pending, and listings without a photo are marked Not available.
+        </div>
+        <form id="addHotelForm" class="stack-form" novalidate>
+          <div class="form-field">
+            <label for="hotelNameInput">Hotel Name</label>
+            <input id="hotelNameInput" name="hotelName" type="text" class="form-control" placeholder="Example: Spice Crescent" autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label for="hotelAddressInput">Full Address</label>
+            <input id="hotelAddressInput" name="address" type="text" class="form-control" placeholder="Example: 12 MG Road, Kochi, Kerala 682016" autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label for="hotelCityInput">City</label>
+            <input id="hotelCityInput" name="city" type="text" class="form-control" placeholder="Example: Kochi" autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label for="hotelSeatingInput">Seating Capacity</label>
+            <input id="hotelSeatingInput" name="seatingCapacity" type="number" min="1" class="form-control" placeholder="Example: 60">
+          </div>
+          <div class="form-field">
+            <label for="hotelFoodsInput">Food Items (comma separated)</label>
+            <input id="hotelFoodsInput" name="foodItems" type="text" class="form-control" placeholder="Example: Chicken Biryani, Beef Roast, Shawarma" autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label for="hotelHalalInput">Halal Availability</label>
+            <input id="hotelHalalInput" name="halalAvailability" type="text" class="form-control" placeholder="Example: 100% Halal Kitchen (Owner Declared)" autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label for="hotelContactInput">Contact Details</label>
+            <input id="hotelContactInput" name="contact" type="text" class="form-control" placeholder="Example: +91 98765 43210" autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label for="hotelCertFileInput">Halal Certificate Photo (optional)</label>
+            <input id="hotelCertFileInput" name="certificateFile" type="file" accept="image/*" class="form-control file-control">
+          </div>
+          <div class="form-field">
+            <label for="hotelSwiggyInput">Swiggy Link (optional)</label>
+            <input id="hotelSwiggyInput" name="swiggyUrl" type="url" class="form-control" placeholder="https://www.swiggy.com/..." autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label for="hotelZomatoInput">Zomato Link (optional)</label>
+            <input id="hotelZomatoInput" name="zomatoUrl" type="url" class="form-control" placeholder="https://www.zomato.com/..." autocomplete="off">
+          </div>
+          <div id="addHotelMessage" class="form-message" role="status" aria-live="polite" hidden></div>
+          <button type="submit" id="submitHotelBtn" class="btn-primary">Submit Hotel Listing</button>
+        </form>
+      </div>
+    </section>
+
     <section id="section-about" class="page-section">
       <div class="card about-card">
         <h2>About COSMOS</h2>
@@ -155,10 +209,10 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>COSMOS - Halal Food Finder • Done by students of CIT • Queries: 8778056610</div>
-      <div id="version">Part 4</div>
+      <div id="version">Part 5</div>
     </div>
   </footer>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

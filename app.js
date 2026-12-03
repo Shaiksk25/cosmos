@@ -428,7 +428,9 @@
           "    <div>" +
           "      <h3>" + escapeHtml(hotel.name) + "</h3>" +
           '      <div class="badge-row">' +
-          (hotel.isSample ? '<span class="badge-sample">Sample Data</span>' : "") +
+          (hotel.isSample
+            ? '<span class="badge-sample">Sample Data</span>'
+            : '<span class="badge-owner">Owner Added</span>') +
           (distanceText ? '<span class="badge-distance">' + escapeHtml(distanceText) + " away</span>" : "") +
           "      </div>" +
           "    </div>" +
@@ -669,6 +671,154 @@
     });
   }
 
+  function isSafeHttpUrl(url) {
+    var trimmed = String(url || "").trim();
+    if (!trimmed) {
+      return true;
+    }
+    return /^https?:\/\//i.test(trimmed);
+  }
+
+  function readCertificateImage(file, callback) {
+    if (!file) {
+      callback("");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var result = typeof reader.result === "string" ? reader.result : "";
+      if (!result || result.length <= 280000) {
+        callback(result);
+        return;
+      }
+      var img = new Image();
+      img.onload = function () {
+        var maxWidth = 800;
+        var scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        var ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL("image/jpeg", 0.75));
+        } else {
+          callback(result);
+        }
+      };
+      img.onerror = function () {
+        callback(result);
+      };
+      img.src = result;
+    };
+    reader.onerror = function () {
+      callback("");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setupAddHotelForm() {
+    var form = document.getElementById("addHotelForm");
+    var nameInput = document.getElementById("hotelNameInput");
+    var addressInput = document.getElementById("hotelAddressInput");
+    var cityInput = document.getElementById("hotelCityInput");
+    var seatingInput = document.getElementById("hotelSeatingInput");
+    var foodsInput = document.getElementById("hotelFoodsInput");
+    var halalInput = document.getElementById("hotelHalalInput");
+    var contactInput = document.getElementById("hotelContactInput");
+    var certInput = document.getElementById("hotelCertFileInput");
+    var swiggyInput = document.getElementById("hotelSwiggyInput");
+    var zomatoInput = document.getElementById("hotelZomatoInput");
+    var messageEl = document.getElementById("addHotelMessage");
+
+    if (!form) {
+      return;
+    }
+
+    function showMessage(text, isError) {
+      if (!messageEl) {
+        return;
+      }
+      messageEl.textContent = text;
+      messageEl.className = "form-message " + (isError ? "is-error" : "is-success");
+      messageEl.hidden = false;
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var name = nameInput.value.trim();
+      var address = addressInput.value.trim();
+      var city = cityInput.value.trim();
+      var seating = Number(seatingInput.value);
+      var foodsRaw = foodsInput.value.trim();
+      var halalAvailability = halalInput.value.trim();
+      var contact = contactInput.value.trim();
+      var swiggyUrl = swiggyInput.value.trim();
+      var zomatoUrl = zomatoInput.value.trim();
+
+      var foodItems = foodsRaw
+        .split(",")
+        .map(function (item) {
+          return item.trim();
+        })
+        .filter(Boolean);
+
+      if (
+        !name ||
+        !address ||
+        !city ||
+        !isFinite(seating) ||
+        seating < 1 ||
+        foodItems.length === 0 ||
+        !halalAvailability ||
+        !contact
+      ) {
+        showMessage(
+          "Please fill in all required fields: hotel name, address, city, seating capacity, food items, halal availability, and contact details.",
+          true
+        );
+        return;
+      }
+
+      if (!isSafeHttpUrl(swiggyUrl) || !isSafeHttpUrl(zomatoUrl)) {
+        showMessage("Swiggy and Zomato links must start with http:// or https://.", true);
+        return;
+      }
+
+      var file = certInput && certInput.files && certInput.files[0] ? certInput.files[0] : null;
+      readCertificateImage(file, function (certificateImage) {
+        var knownCity = KNOWN_LOCATIONS[city.toLowerCase()] || null;
+        var hasCert = Boolean(certificateImage);
+        var newHotel = {
+          id: "owner-" + Date.now(),
+          isSample: false,
+          name: name,
+          address: address,
+          city: city,
+          lat: knownCity ? knownCity.lat : null,
+          lng: knownCity ? knownCity.lng : null,
+          seatingCapacity: Math.round(seating),
+          foodItems: foodItems,
+          halalAvailability: halalAvailability,
+          contact: contact,
+          certificateImage: certificateImage,
+          certificateStatus: hasCert ? "pending" : "not_available",
+          swiggyUrl: swiggyUrl,
+          zomatoUrl: zomatoUrl
+        };
+
+        var data = loadAppData();
+        data.ownerHotels.push(newHotel);
+        saveAppData(data);
+
+        form.reset();
+        showMessage("Hotel listing saved on this phone.", false);
+        populateReviewHotelSelect();
+        renderHotels();
+      });
+    });
+  }
+
   function setupLocationSearch() {
     var form = document.getElementById("locationSearchForm");
     var input = document.getElementById("locationInput");
@@ -701,6 +851,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     populateReviewHotelSelect();
     setupReviewForm();
+    setupAddHotelForm();
     setupLocationSearch();
     setupCertificateModal();
     setupNavigation();
