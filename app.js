@@ -29,7 +29,9 @@
       foodItems: ["Malabar Chicken Biryani", "Beef Roast & Porotta", "Chicken Kuzhimandhi", "Sulaimani Tea"],
       halalAvailability: "100% Halal Kitchen (Owner Declared)",
       contact: "+91 484 234 0008 (Sample)",
-      certificateStatus: "pending"
+      certificateStatus: "pending",
+      swiggyUrl: "https://www.swiggy.com/search?query=Malabar+Crescent+Dine+Kochi",
+      zomatoUrl: "https://www.zomato.com/kochi"
     },
     {
       id: "sample-2",
@@ -43,7 +45,9 @@
       foodItems: ["Kuzhi Mandhi", "Al-Faham Chicken", "Mutton Madfoon", "Kunafa"],
       halalAvailability: "Halal Chicken & Mutton Available",
       contact: "+91 484 234 0009 (Sample)",
-      certificateStatus: "pending"
+      certificateStatus: "pending",
+      swiggyUrl: "https://www.swiggy.com/search?query=Al-Reem+Arabian+Mandi+Kochi",
+      zomatoUrl: "https://www.zomato.com/kochi"
     },
     {
       id: "sample-3",
@@ -57,7 +61,9 @@
       foodItems: ["Thalassery Dum Biryani", "Ghee Rice & Chicken Curry", "Appam & Mutton Stew"],
       halalAvailability: "Halal Poultry & Meat (Owner Declared)",
       contact: "+91 484 234 0010 (Sample)",
-      certificateStatus: "not_available"
+      certificateStatus: "not_available",
+      swiggyUrl: "",
+      zomatoUrl: ""
     },
     {
       id: "sample-4",
@@ -71,7 +77,9 @@
       foodItems: ["Chicken Shawarma", "Charcoal Grilled Chicken", "Neychoru & Beef Fry", "Mint Lime"],
       halalAvailability: "100% Halal Menu (Owner Declared)",
       contact: "+91 484 234 0011 (Sample)",
-      certificateStatus: "not_available"
+      certificateStatus: "not_available",
+      swiggyUrl: "https://www.swiggy.com/search?query=Kakkanad+Zaika+Kitchen+Kochi",
+      zomatoUrl: ""
     },
     {
       id: "sample-5",
@@ -85,7 +93,9 @@
       foodItems: ["Mutton Dum Biryani", "Chicken Shawarma", "Seekh Kebab", "Butter Naan"],
       halalAvailability: "100% Halal Kitchen (Owner Declared)",
       contact: "+91 80 4123 0001 (Sample)",
-      certificateStatus: "pending"
+      certificateStatus: "pending",
+      swiggyUrl: "https://www.swiggy.com/search?query=Crescent+Spice+Kitchen+Bengaluru",
+      zomatoUrl: "https://www.zomato.com/bangalore"
     },
     {
       id: "sample-6",
@@ -99,7 +109,9 @@
       foodItems: ["Ambur Mutton Biryani", "Chicken Tandoori", "Parotta & Salna"],
       halalAvailability: "100% Halal Kitchen (Owner Declared)",
       contact: "+91 44 2848 0006 (Sample)",
-      certificateStatus: "pending"
+      certificateStatus: "pending",
+      swiggyUrl: "https://www.swiggy.com/search?query=Madina+Heritage+Dine+Chennai",
+      zomatoUrl: "https://www.zomato.com/chennai"
     },
     {
       id: "sample-7",
@@ -113,7 +125,9 @@
       foodItems: ["Hyderabadi Zafrani Biryani", "Mutton Marag", "Irani Chai"],
       halalAvailability: "100% Halal Menu (Owner Declared)",
       contact: "+91 40 2356 0007 (Sample)",
-      certificateStatus: "pending"
+      certificateStatus: "pending",
+      swiggyUrl: "https://www.swiggy.com/search?query=Charminar+Royal+Kitchen+Hyderabad",
+      zomatoUrl: "https://www.zomato.com/hyderabad"
     }
   ];
 
@@ -154,6 +168,20 @@
       // Ignore parse errors
     }
     return { ownerHotels: [], reviews: [] };
+  }
+
+  function saveAppData(data) {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          ownerHotels: Array.isArray(data.ownerHotels) ? data.ownerHotels : [],
+          reviews: Array.isArray(data.reviews) ? data.reviews : []
+        })
+      );
+    } catch (_) {
+      // Ignore storage restrictions
+    }
   }
 
   function escapeHtml(text) {
@@ -359,6 +387,35 @@
         var hotel = entry.hotel;
         var status = getStatusMeta(hotel.certificateStatus);
         var distanceText = formatDistanceKm(entry.distanceKm);
+        var hotelReviews = data.reviews.filter(function (rev) {
+          return rev.hotelId === hotel.id;
+        });
+        var reviewSummaryText = "No customer reviews yet";
+        if (hotelReviews.length > 0) {
+          var ratingTotal = hotelReviews.reduce(function (sum, rev) {
+            return sum + Number(rev.rating || 0);
+          }, 0);
+          var avgRating = (ratingTotal / hotelReviews.length).toFixed(1);
+          reviewSummaryText =
+            hotelReviews.length +
+            (hotelReviews.length === 1 ? " review" : " reviews") +
+            " (" +
+            avgRating +
+            " / 5 stars)";
+        }
+
+        var swiggyAction = hotel.swiggyUrl
+          ? '<a class="btn-order btn-swiggy" href="' +
+            escapeHtml(hotel.swiggyUrl) +
+            '" target="_blank" rel="noopener noreferrer">Order on Swiggy</a>'
+          : '<button type="button" class="btn-order btn-disabled" disabled>Order on Swiggy (No link added)</button>';
+
+        var zomatoAction = hotel.zomatoUrl
+          ? '<a class="btn-order btn-zomato" href="' +
+            escapeHtml(hotel.zomatoUrl) +
+            '" target="_blank" rel="noopener noreferrer">Order on Zomato</a>'
+          : '<button type="button" class="btn-order btn-disabled" disabled>Order on Zomato (No link added)</button>';
+
         var foods = (hotel.foodItems || [])
           .map(function (item) {
             return '<span class="food-chip">' + escapeHtml(item) + "</span>";
@@ -385,9 +442,11 @@
           '  <div class="detail-line"><strong>Contact:</strong> ' + escapeHtml(hotel.contact) + "</div>" +
           '  <div class="halal-box">' + escapeHtml(hotel.halalAvailability) + "</div>" +
           '  <div class="food-list">' + foods + "</div>" +
-          '  <div class="detail-line"><strong>Reviews:</strong> No customer reviews yet</div>' +
+          '  <div class="detail-line"><strong>Reviews:</strong> ' + escapeHtml(reviewSummaryText) + "</div>" +
           '  <div class="card-actions">' +
           '    <button type="button" class="btn-secondary view-cert-btn" data-hotel-id="' + escapeHtml(hotel.id) + '">View Certificate</button>' +
+          swiggyAction +
+          zomatoAction +
           "  </div>" +
           "</article>"
         );
@@ -488,6 +547,128 @@
     });
   }
 
+  function populateReviewHotelSelect() {
+    var selectEl = document.getElementById("reviewHotelSelect");
+    if (!selectEl) {
+      return;
+    }
+    var previousValue = selectEl.value;
+    var hotels = getAllHotels();
+    selectEl.innerHTML =
+      '<option value="">Choose a hotel</option>' +
+      hotels
+        .map(function (hotel) {
+          return '<option value="' + escapeHtml(hotel.id) + '">' + escapeHtml(hotel.name) + "</option>";
+        })
+        .join("");
+
+    if (previousValue && hotels.some(function (h) { return h.id === previousValue; })) {
+      selectEl.value = previousValue;
+    }
+  }
+
+  function renderReviews() {
+    var headingEl = document.getElementById("reviewsCountHeading");
+    var listEl = document.getElementById("reviewsList");
+    if (!headingEl || !listEl) {
+      return;
+    }
+
+    var data = loadAppData();
+    var reviews = data.reviews.slice().reverse();
+    var count = reviews.length;
+    headingEl.textContent = "Reviews (" + count + (count === 1 ? " review)" : " reviews)");
+
+    if (count === 0) {
+      listEl.innerHTML = '<div class="card muted">No customer reviews yet.</div>';
+      return;
+    }
+
+    var hotelsById = {};
+    getAllHotels().forEach(function (hotel) {
+      hotelsById[hotel.id] = hotel;
+    });
+
+    listEl.innerHTML = reviews
+      .map(function (rev) {
+        var hotel = hotelsById[rev.hotelId];
+        var hotelName = hotel ? hotel.name : rev.hotelName || "Listed Hotel";
+        return (
+          '<article class="review-card">' +
+          '  <div class="review-card-top">' +
+          "    <strong>" + escapeHtml(hotelName) + "</strong>" +
+          '    <span class="review-stars">' + escapeHtml(rev.rating) + " / 5 stars</span>" +
+          "  </div>" +
+          '  <div class="detail-line"><strong>Reviewer:</strong> ' + escapeHtml(rev.reviewerName) + "</div>" +
+          '  <div class="detail-line"><strong>Halal feedback:</strong> ' + escapeHtml(rev.halalFeedback) + "</div>" +
+          "  <div>" + escapeHtml(rev.comment) + "</div>" +
+          "</article>"
+        );
+      })
+      .join("");
+  }
+
+  function setupReviewForm() {
+    var form = document.getElementById("reviewForm");
+    var hotelSelect = document.getElementById("reviewHotelSelect");
+    var nameInput = document.getElementById("reviewerNameInput");
+    var ratingSelect = document.getElementById("reviewRatingSelect");
+    var halalSelect = document.getElementById("reviewHalalSelect");
+    var commentInput = document.getElementById("reviewCommentInput");
+    var messageEl = document.getElementById("reviewFormMessage");
+
+    if (!form) {
+      return;
+    }
+
+    function showMessage(text, isError) {
+      if (!messageEl) {
+        return;
+      }
+      messageEl.textContent = text;
+      messageEl.className = "form-message " + (isError ? "is-error" : "is-success");
+      messageEl.hidden = false;
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var hotelId = hotelSelect.value.trim();
+      var reviewerName = nameInput.value.trim();
+      var rating = Number(ratingSelect.value);
+      var halalFeedback = halalSelect.value.trim() || "Halal food confirmed";
+      var comment = commentInput.value.trim();
+
+      if (!hotelId || !reviewerName || !rating || !comment) {
+        showMessage("Please choose a hotel, enter your name, pick a star rating, and write a comment.", true);
+        return;
+      }
+
+      var hotel = getAllHotels().find(function (h) {
+        return h.id === hotelId;
+      });
+      var data = loadAppData();
+      data.reviews.push({
+        id: "rev-" + Date.now(),
+        hotelId: hotelId,
+        hotelName: hotel ? hotel.name : "",
+        reviewerName: reviewerName,
+        rating: rating,
+        halalFeedback: halalFeedback,
+        comment: comment,
+        createdAt: new Date().toISOString()
+      });
+      saveAppData(data);
+
+      nameInput.value = "";
+      ratingSelect.value = "";
+      commentInput.value = "";
+      showMessage("Review saved on this phone.", false);
+
+      renderReviews();
+      renderHotels();
+    });
+  }
+
   function setupLocationSearch() {
     var form = document.getElementById("locationSearchForm");
     var input = document.getElementById("locationInput");
@@ -518,9 +699,12 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    populateReviewHotelSelect();
+    setupReviewForm();
     setupLocationSearch();
     setupCertificateModal();
     setupNavigation();
     renderHotels();
+    renderReviews();
   });
 })();

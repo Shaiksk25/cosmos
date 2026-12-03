@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>COSMOS - Halal Food Finder</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header class="site-header">
@@ -15,6 +15,7 @@
       </div>
       <nav class="main-nav" aria-label="Main navigation">
         <button type="button" class="nav-btn active" data-section="home">Home</button>
+        <button type="button" class="nav-btn" data-section="reviews">Reviews</button>
         <button type="button" class="nav-btn" data-section="about">About Us</button>
       </nav>
     </div>
@@ -64,6 +65,56 @@
       <div id="hotelList" class="hotel-grid"></div>
     </section>
 
+    <section id="section-reviews" class="page-section">
+      <div class="card review-form-card">
+        <h2>Customer Reviews</h2>
+        <div class="honesty-note">
+          Customer reviews are not official halal certification. Always check the hotel's certificate status.
+        </div>
+        <form id="reviewForm" class="stack-form" novalidate>
+          <div class="form-field">
+            <label for="reviewHotelSelect">Hotel</label>
+            <select id="reviewHotelSelect" name="hotelId" class="form-control"></select>
+          </div>
+          <div class="form-field">
+            <label for="reviewerNameInput">Your Name</label>
+            <input id="reviewerNameInput" name="reviewerName" type="text" class="form-control" placeholder="Example: Dhanish" autocomplete="off">
+          </div>
+          <div class="form-field">
+            <label for="reviewRatingSelect">Star Rating</label>
+            <select id="reviewRatingSelect" name="rating" class="form-control">
+              <option value="">Choose stars</option>
+              <option value="5">5 stars</option>
+              <option value="4">4 stars</option>
+              <option value="3">3 stars</option>
+              <option value="2">2 stars</option>
+              <option value="1">1 star</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="reviewHalalSelect">Halal Availability Feedback</label>
+            <select id="reviewHalalSelect" name="halalFeedback" class="form-control">
+              <option value="Halal food confirmed">Halal food confirmed</option>
+              <option value="Only some items halal">Only some items halal</option>
+              <option value="Unclear or not confirmed">Unclear or not confirmed</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="reviewCommentInput">Comment</label>
+            <textarea id="reviewCommentInput" name="comment" rows="3" class="form-control" placeholder="Write your feedback..."></textarea>
+          </div>
+          <div id="reviewFormMessage" class="form-message" role="status" aria-live="polite" hidden></div>
+          <button type="submit" id="submitReviewBtn" class="btn-primary">Submit Review</button>
+        </form>
+      </div>
+
+      <div class="section-head reviews-head">
+        <h2 id="reviewsCountHeading">Reviews (0 reviews)</h2>
+        <p class="muted">Saved on this phone only. Customer reviews are not official halal certification.</p>
+      </div>
+      <div id="reviewsList" class="reviews-list"></div>
+    </section>
+
     <section id="section-about" class="page-section">
       <div class="card about-card">
         <h2>About COSMOS</h2>
@@ -104,10 +155,10 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>COSMOS - Halal Food Finder • Done by students of CIT • Queries: 8778056610</div>
-      <div id="version">Part 3</div>
+      <div id="version">Part 4</div>
     </div>
   </footer>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
